@@ -1,0 +1,507 @@
+<div id="hani-library-preview" class="viz-dotted-background">
+  <style>
+    #hani-library-preview {
+      --bg: light-dark(#f2f3fb, #141726);
+      --surface: light-dark(#fafaff, #1e2237);
+      --fg: light-dark(#202338, #f3f2fd);
+      --muted: light-dark(#515773, #bdc2dc);
+      --border: light-dark(#d9ddef, #363d59);
+      --accent: light-dark(#3c4d9a, #c2ccff);
+      --on-accent: light-dark(#fafaff, #202750);
+      --accent-soft: light-dark(#e0e5fb, #30395d);
+      --feature-start: #26305d;
+      --feature-end: #404b7c;
+      --player-bg: #202746;
+      --on-player: #f8f6ff;
+      --on-player-muted: #d5dcf8;
+      --play-accent: #ffc477;
+      --play-accent-hover: #ffda9c;
+      --on-play-accent: #332016;
+      --shadow: #151932;
+      --font-display: "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", Georgia, serif;
+      --font-body: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+      display: grid;
+      justify-items: center;
+      padding: 22px 8px;
+      color: var(--fg);
+      font: 15px/1.45 var(--font-body);
+    }
+    #hani-library-preview *, #hani-library-preview *::before, #hani-library-preview *::after { box-sizing: border-box; }
+    #hani-library-preview [hidden] { display: none !important; }
+    #hani-library-preview :is(h1,h2,p,ul) { margin: 0; }
+    #hani-library-preview button { font: inherit; color: inherit; }
+    #hani-library-preview :is(button,input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    #hani-library-preview .device {
+      width: min(100%, 408px);
+      border-radius: 42px;
+      padding: 7px;
+      background: linear-gradient(155deg, #424a6c, #222941 42%, #10152a);
+      box-shadow: 0 16px 38px -13px #151932a0, inset 0 0 0 1px #ffffff18;
+    }
+    #hani-library-preview .screen { position: relative; border-radius: 36px; overflow: hidden; background: var(--bg); }
+    #hani-library-preview .statusbar { display: flex; justify-content: space-between; align-items: center; position: relative; height: 35px; padding: 0 20px; font-size: 12px; font-weight: 700; }
+    #hani-library-preview .camera { position: absolute; left: 50%; top: 11px; width: 9px; height: 9px; border-radius: 50%; background: var(--shadow); transform: translateX(-50%); }
+    #hani-library-preview .system-icons { display: flex; align-items: center; gap: 4px; }
+    #hani-library-preview .system-icons svg { width: 13px; height: 13px; }
+    #hani-library-preview .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    #hani-library-preview .pad { padding-inline: 16px; }
+    #hani-library-preview .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 7px; padding-bottom: 10px; }
+    #hani-library-preview .greeting { color: var(--muted); font-size: 12px; font-weight: 600; }
+    #hani-library-preview h1 { font: 800 35px/1.13 var(--font-display); letter-spacing: -.055em; margin-top: 4px; }
+    #hani-library-preview .actions { display: flex; align-items: center; gap: 5px; }
+    #hani-library-preview .icon-btn { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; }
+    #hani-library-preview .icon-btn svg { width: 20px; height: 20px; }
+    #hani-library-preview .icon-btn:hover { background: var(--accent-soft); }
+    #hani-library-preview .folders { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+    #hani-library-preview .search-box { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; padding: 2px 4px 2px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+    #hani-library-preview .search-box input { width: 100%; min-width: 0; padding: 8px 3px; border: 0; background: transparent; color: var(--fg); font: 16px var(--font-body); }
+    #hani-library-preview .feature {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: grid;
+      align-items: center;
+      min-height: 144px;
+      padding: 14px 15px;
+      border-radius: 22px;
+      background: linear-gradient(116deg, var(--feature-start), var(--feature-end));
+      color: var(--on-player);
+    }
+    #hani-library-preview .feature .eyebrow { font-size: 12px; font-weight: 700; color: var(--on-player-muted); }
+    #hani-library-preview .feature h2 { margin-top: 4px; font: 800 clamp(19px, 5vw, 27px)/1.15 var(--font-display); letter-spacing: -.04em; }
+    #hani-library-preview .feature .artist { margin: 4px 0 7px; font-size: 13px; color: var(--on-player-muted); }
+    #hani-library-preview .feature-copy { min-width: 0; width: 56%; z-index: 1; }
+    #hani-library-preview .feature-copy :is(h2,.artist) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #hani-library-preview .feature-action { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 13px; border: 0; border-radius: 99px; color: var(--on-play-accent); background: var(--play-accent); font-size: 13px; font-weight: 700; }
+    #hani-library-preview .feature-action:hover { background: var(--play-accent-hover); }
+    #hani-library-preview :is(.feature,.player) :is(button,input):focus-visible { outline-color: var(--play-accent); }
+    #hani-library-preview .feature-action svg { width: 15px; height: 15px; fill: currentColor; }
+    #hani-library-preview .cover { display: block; flex: none; position: relative; isolation: isolate; overflow: hidden; width: 42px; height: 42px; border-radius: 9px; background: var(--cover); }
+    #hani-library-preview .cover[data-art="forest"] { --cover: linear-gradient(150deg, #ffc789 0 28%, #a1aaf2 29% 50%, #5e6ab4 51% 72%, #303858 73%); }
+    #hani-library-preview .cover[data-art="sunset"] { --cover: linear-gradient(155deg, #ffe0a7, #d28c6d 58%, #594067); }
+    #hani-library-preview .cover[data-art="blue"] { --cover: linear-gradient(155deg, #bedaf0, #7394d2 46%, #475684 47% 63%, #262f53 64%); }
+    #hani-library-preview .cover[data-art="sand"] { --cover: linear-gradient(144deg, #edc6d7, #b285af 47%, #603e74); }
+    #hani-library-preview .cover::before { content: ""; position: absolute; width: 52%; height: 52%; border: 1px solid #fff6eb80; border-radius: 50%; top: 20%; left: 20%; box-shadow: 4px 4px 0 #15193235; }
+    #hani-library-preview .cover::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(118deg, #ffffff16 0 1px, transparent 1px 4px); opacity: .55; }
+    #hani-library-preview .feature .cover { position: absolute; width: min(37%, 133px); height: auto; aspect-ratio: 1; right: 16px; top: 10px; transform: rotate(-8deg); border-radius: 12px; box-shadow: 0 6px 16px #15193265; }
+    #hani-library-preview .feature .record { position: absolute; width: 42%; aspect-ratio: 1; top: -2%; right: -7%; border-radius: 50%; background: radial-gradient(circle at center, var(--play-accent) 0 13%, transparent 14%), repeating-radial-gradient(circle at center, #1a203e 0 2px, #303a62 3px 4px); }
+    #hani-library-preview .queue-heading { display: flex; align-items: center; gap: 3px; margin-top: 9px; min-height: 46px; }
+    #hani-library-preview .queue-heading h2 { font: 750 22px/1.2 var(--font-display); }
+    #hani-library-preview .count { color: var(--muted); font-size: 12px; margin-left: 5px; white-space: nowrap; }
+    #hani-library-preview .text-btn { min-height: 44px; padding: 0 7px; border: 0; border-radius: 10px; background: transparent; color: var(--accent); font-size: 13px; font-weight: 600; white-space: nowrap; }
+    #hani-library-preview .text-btn:hover { background: var(--accent-soft); }
+    #hani-library-preview .songs { padding: 0; list-style: none; min-height: 220px; }
+    #hani-library-preview .list-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; min-height: 55px; align-items: center; border-top: 1px solid var(--border); }
+    #hani-library-preview .list-row:first-child { border-top: 0; }
+    #hani-library-preview .track-button { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 54px; padding: 4px 2px 4px 0; border: 0; background: transparent; text-align: left; }
+    #hani-library-preview .track-button .body { min-width: 0; display: grid; gap: 2px; }
+    #hani-library-preview .track-button .body > *, #hani-library-preview .track-info > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #hani-library-preview .track-button .title { font-size: 15px; font-weight: 700; }
+    #hani-library-preview .track-button .sub { color: var(--muted); font-size: 13px; }
+    #hani-library-preview .track-button[aria-current="true"] .title { color: var(--accent); }
+    #hani-library-preview .duration { font-size: 11px; color: var(--muted); padding-inline: 2px; }
+    #hani-library-preview .favorite { color: var(--muted); }
+    #hani-library-preview .favorite[aria-pressed="true"] { color: var(--accent); }
+    #hani-library-preview .favorite[aria-pressed="true"] svg { fill: currentColor; }
+    #hani-library-preview .group { grid-template-columns: minmax(0,1fr) auto; }
+    #hani-library-preview .empty { padding: 23px 2px; color: var(--muted); }
+    #hani-library-preview .dock { margin: 10px 10px 0; position: relative; }
+    #hani-library-preview .player { padding: 8px; border-radius: 18px; background: var(--player-bg); color: var(--on-player); }
+    #hani-library-preview .player-row { display: flex; align-items: center; gap: 6px; }
+    #hani-library-preview .track-info { flex: 1; min-width: 0; display: grid; font-size: 14px; gap: 1px; }
+    #hani-library-preview .track-info span { font-size: 12px; color: var(--on-player-muted); }
+    #hani-library-preview .player-row .icon-btn { width: 44px; }
+    #hani-library-preview .player-row .icon-btn:hover { background: #ffffff18; }
+    #hani-library-preview .player-row .play { color: var(--on-play-accent); background: var(--play-accent); }
+    #hani-library-preview .player-row .play:hover { background: var(--play-accent-hover); }
+    #hani-library-preview .player-row .play svg { width: 17px; height: 17px; fill: currentColor; }
+    #hani-library-preview .player-row .mode { flex-basis: 44px; font-size: 12px; }
+    #hani-library-preview .player-row .mode svg { width: 16px; height: 16px; }
+    #hani-library-preview .seek { display: block; width: 100%; height: 16px; margin: 0; accent-color: var(--play-accent); }
+    #hani-library-preview .time-row { display: flex; justify-content: space-between; color: var(--on-player-muted); font-size: 10px; padding: 0 3px; }
+    #hani-library-preview .tabbar { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin-top: 9px; border-top: 1px solid var(--border); background: var(--surface); padding: 4px 8px 0; }
+    #hani-library-preview .tab { display: grid; place-items: center; align-content: center; gap: 2px; min-height: 47px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font-size: 11px; }
+    #hani-library-preview .tab .tab-icon { display: grid; place-items: center; width: 48px; height: 23px; border-radius: 999px; }
+    #hani-library-preview .tab svg { width: 17px; height: 17px; }
+    #hani-library-preview .tab[aria-pressed="true"] { color: var(--accent); font-weight: 800; }
+    #hani-library-preview .tab[aria-pressed="true"] .tab-icon { background: var(--accent-soft); }
+    #hani-library-preview .home-indicator { height: 16px; display: grid; place-items: center; background: var(--surface); }
+    #hani-library-preview .home-indicator::after { content: ""; width: 100px; height: 4px; border-radius: 9px; background: var(--fg); opacity: .75; }
+    #hani-library-preview .popover { position: absolute; z-index: 3; display: grid; min-width: 142px; padding: 5px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: 0 7px 20px #15193240; }
+    #hani-library-preview .mode-menu { right: 3px; bottom: calc(100% + 4px); }
+    #hani-library-preview .sort-wrap { position: relative; margin-left: auto; }
+    #hani-library-preview .sort-menu { top: 100%; right: 0; }
+    #hani-library-preview .popover button { text-align: left; }
+    #hani-library-preview dialog { width: min(328px,calc(100% - 26px)); padding: 15px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); color: var(--fg); }
+    #hani-library-preview dialog::backdrop { background: #15193280; }
+    #hani-library-preview .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    #hani-library-preview .sheet-head h2 { font: 800 22px/1.2 var(--font-display); }
+    #hani-library-preview .folder-list { padding: 0; list-style: none; }
+    #hani-library-preview .folder-list li { display: flex; align-items: center; justify-content: space-between; min-height: 47px; gap: 10px; border-bottom: 1px solid var(--border); }
+    #hani-library-preview .folder-list small, #hani-library-preview .scan-status { color: var(--muted); font-size: 12px; }
+    #hani-library-preview .scan-status { margin: 8px 0 2px; min-height: 18px; }
+    #hani-library-preview .scan { min-height: 44px; width: 100%; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-weight: 700; }
+    #hani-library-preview .scan:disabled { opacity: .7; cursor: default; }
+    @media (max-width: 360px) {
+      #hani-library-preview .pad { padding-inline: 12px; }
+      #hani-library-preview .player-row { gap: 3px; }
+      #hani-library-preview .player-row .cover { width: 33px; height: 33px; }
+    }
+  </style>
+  <!-- OpenDesign mobile-app / Feed adapted for an Android music library. -->
+  <div class="device" data-od-id="device">
+    <div class="screen">
+      <div class="statusbar" aria-hidden="true">
+        <span class="num">9:41</span><span class="camera"></span>
+        <span class="system-icons"><i data-lucide="signal"></i><i data-lucide="wifi"></i><i data-lucide="battery-full"></i></span>
+      </div>
+      <main class="content" data-od-id="content" aria-label="本地音乐库">
+        <header class="header pad" data-od-id="header">
+          <div><p class="greeting">本地音乐</p><h1>音乐库</h1></div>
+          <div class="actions">
+            <button type="button" class="icon-btn" data-action="search" aria-label="搜索音乐" aria-expanded="false" aria-controls="hani-search"><i data-lucide="search" aria-hidden="true"></i></button>
+            <button type="button" class="icon-btn folders" data-action="folders" aria-label="管理音乐文件夹"><i data-lucide="folder-open" aria-hidden="true"></i></button>
+          </div>
+        </header>
+        <div class="pad" id="hani-search" hidden>
+          <div class="search-box">
+            <i data-lucide="search" aria-hidden="true"></i>
+            <input type="search" aria-label="搜索歌曲、艺人或专辑" placeholder="搜索歌曲、艺人或专辑">
+            <button class="icon-btn" type="button" data-action="close-search" aria-label="关闭搜索"><i data-lucide="x" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="pad">
+          <section class="feature" data-od-id="featured-track" aria-label="继续播放">
+            <span class="record" aria-hidden="true"></span>
+            <span class="cover ph-img" data-art="forest" aria-hidden="true"></span>
+            <div class="feature-copy">
+              <p class="eyebrow">上次播放</p>
+              <h2 data-bind="feature-title">山间漫游</h2>
+              <p class="artist" data-bind="feature-artist">林野 · 晨雾电台</p>
+              <button class="feature-action" type="button" data-action="toggle">
+                <span data-show="paused"><i data-lucide="play" aria-hidden="true"></i></span>
+                <span data-show="playing" hidden><i data-lucide="pause" aria-hidden="true"></i></span>
+                <span data-bind="feature-action">继续播放</span>
+              </button>
+            </div>
+          </section>
+        </div>
+        <section class="pad" data-od-id="feed" aria-labelledby="hani-feed-title">
+          <div class="queue-heading">
+            <h2 id="hani-feed-title">全部歌曲</h2>
+            <span class="count num" data-bind="count"></span>
+            <button class="text-btn" type="button" data-action="back" hidden>返回分类</button>
+            <div class="sort-wrap">
+              <button class="text-btn" type="button" data-action="sort" aria-expanded="false" aria-controls="hani-sort">最近添加</button>
+              <div class="popover sort-menu" id="hani-sort" hidden>
+                <button class="text-btn" type="button" data-sort="recent">最近添加</button>
+                <button class="text-btn" type="button" data-sort="title">按名称</button>
+              </div>
+            </div>
+          </div>
+          <ul class="songs" aria-live="polite"></ul>
+        </section>
+      </main>
+      <div class="dock" data-od-id="mini-player">
+        <div class="popover mode-menu" id="hani-modes" hidden>
+          <button class="text-btn" type="button" data-mode="0">顺序播放</button>
+          <button class="text-btn" type="button" data-mode="1">列表循环</button>
+          <button class="text-btn" type="button" data-mode="2">单曲循环</button>
+          <button class="text-btn" type="button" data-mode="3">随机循环</button>
+        </div>
+        <section class="player" aria-label="迷你播放器">
+          <div class="player-row">
+            <span class="cover ph-img" data-art="forest" aria-hidden="true"></span>
+            <div class="track-info"><strong data-bind="player-title">山间漫游</strong><span data-bind="player-artist">林野</span></div>
+            <button type="button" class="icon-btn mode" data-action="mode" aria-label="播放模式：顺序播放" aria-expanded="false" aria-controls="hani-modes">
+              <span data-mode-icon="0"><i data-lucide="list-ordered" aria-hidden="true"></i></span>
+              <span data-mode-icon="1" hidden><i data-lucide="repeat" aria-hidden="true"></i></span>
+              <span data-mode-icon="2" hidden><i data-lucide="repeat-1" aria-hidden="true"></i></span>
+              <span data-mode-icon="3" hidden><i data-lucide="shuffle" aria-hidden="true"></i></span>
+            </button>
+            <button type="button" class="icon-btn" data-action="previous" aria-label="上一首"><i data-lucide="skip-back" aria-hidden="true"></i></button>
+            <button type="button" class="icon-btn play" data-action="toggle" aria-label="播放">
+              <span data-show="paused"><i data-lucide="play" aria-hidden="true"></i></span>
+              <span data-show="playing" hidden><i data-lucide="pause" aria-hidden="true"></i></span>
+            </button>
+            <button type="button" class="icon-btn" data-action="next" aria-label="下一首"><i data-lucide="skip-forward" aria-hidden="true"></i></button>
+          </div>
+          <input class="seek" type="range" min="0" max="252" value="72" aria-label="播放进度">
+          <div class="time-row num" aria-hidden="true"><span data-bind="elapsed">01:12</span><span data-bind="duration">04:12</span></div>
+        </section>
+      </div>
+      <nav class="tabbar" data-od-id="tabbar" aria-label="曲库分类">
+        <button type="button" class="tab" data-tab="songs" aria-pressed="true"><span class="tab-icon"><i data-lucide="music-2" aria-hidden="true"></i></span>歌曲</button>
+        <button type="button" class="tab" data-tab="albums" aria-pressed="false"><span class="tab-icon"><i data-lucide="disc-3" aria-hidden="true"></i></span>专辑</button>
+        <button type="button" class="tab" data-tab="artists" aria-pressed="false"><span class="tab-icon"><i data-lucide="contact-round" aria-hidden="true"></i></span>艺人</button>
+        <button type="button" class="tab" data-tab="favorites" aria-pressed="false"><span class="tab-icon"><i data-lucide="heart" aria-hidden="true"></i></span>收藏</button>
+      </nav>
+      <div class="home-indicator" aria-hidden="true"></div>
+    </div>
+  </div>
+  <dialog aria-labelledby="hani-folders-title">
+    <div class="sheet-head">
+      <h2 id="hani-folders-title">音乐文件夹</h2>
+      <form method="dialog"><button class="icon-btn" aria-label="关闭文件夹"><i data-lucide="x" aria-hidden="true"></i></button></form>
+    </div>
+    <ul class="folder-list">
+      <li><span>Music / 本地音乐</span><small>3 首</small></li>
+      <li><span>Download / 离线收藏</span><small>2 首</small></li>
+    </ul>
+    <p class="scan-status" role="status">已缓存 5 首歌曲</p>
+    <button class="scan" type="button" data-action="scan">重新扫描</button>
+  </dialog>
+  <script>
+    (() => {
+      const root = document.getElementById('hani-library-preview');
+      const query = selector => root.querySelector(selector);
+      const all = selector => [...root.querySelectorAll(selector)];
+      const tracks = [
+        { title: '山间漫游', artist: '林野', album: '晨雾电台', art: 'forest', seconds: 252 },
+        { title: '晚风记事', artist: '陈小禾', album: '南方的夏天', art: 'sunset', seconds: 218 },
+        { title: '深蓝列车', artist: '北岸', album: '驶向海边', art: 'blue', seconds: 287 },
+        { title: '雨落在窗边', artist: '林野', album: '晨雾电台', art: 'forest', seconds: 196 },
+        { title: '第七封信', artist: '许青', album: '白日来信', art: 'sand', seconds: 233 }
+      ];
+      const tabNames = { songs: '全部歌曲', albums: '专辑', artists: '艺人', favorites: '收藏' };
+      const modes = ['顺序播放', '列表循环', '单曲循环', '随机循环'];
+      const favorites = new Set([1, 3]);
+      const list = query('.songs');
+      const search = query('#hani-search');
+      const field = query('input[type="search"]');
+      const seek = query('.seek');
+      const folderDialog = query('dialog');
+      let current = 0;
+      let elapsed = 72;
+      let playing = false;
+      let mode = 0;
+      let activeTab = 'songs';
+      let group = '';
+      let sort = 'recent';
+
+      function formatTime(seconds) {
+        return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
+      }
+
+      function bind(name, value) {
+        query('[data-bind="' + name + '"]').textContent = value;
+      }
+
+      function renderPlayer() {
+        const track = tracks[current];
+        bind('feature-title', track.title);
+        bind('feature-artist', track.artist + ' · ' + track.album);
+        bind('feature-action', playing ? '暂停播放' : '继续播放');
+        bind('player-title', track.title);
+        bind('player-artist', track.artist);
+        bind('duration', formatTime(track.seconds));
+        query('.feature .eyebrow').textContent = playing ? '正在播放' : '上次播放';
+        all('.feature .cover, .player-row .cover').forEach(cover => { cover.dataset.art = track.art; });
+        all('[data-show]').forEach(icon => { icon.hidden = (icon.dataset.show === 'playing') !== playing; });
+        query('.player-row .play').setAttribute('aria-label', playing ? '暂停' : '播放');
+        all('[data-mode-icon]').forEach(icon => { icon.hidden = Number(icon.dataset.modeIcon) !== mode; });
+        query('[data-action="mode"]').setAttribute('aria-label', '播放模式：' + modes[mode]);
+        renderPosition();
+      }
+
+      function renderPosition() {
+        seek.max = tracks[current].seconds;
+        seek.value = elapsed;
+        seek.setAttribute('aria-valuetext', formatTime(elapsed));
+        bind('elapsed', formatTime(elapsed));
+      }
+
+      function trackRow(track, id) {
+        const item = document.createElement('li');
+        item.className = 'list-row';
+        item.innerHTML = '<button type="button" class="track-button"><span class="cover ph-img" aria-hidden="true"></span><span class="body"><span class="title"></span><span class="sub"></span></span></button><span class="num duration"></span><button type="button" class="icon-btn favorite"><i data-lucide="heart" aria-hidden="true"></i></button>';
+        const play = item.querySelector('.track-button');
+        const favorite = item.querySelector('.favorite');
+        play.dataset.track = id;
+        if (current === id) play.setAttribute('aria-current', 'true');
+        item.querySelector('.cover').dataset.art = track.art;
+        item.querySelector('.title').textContent = track.title;
+        item.querySelector('.sub').textContent = track.artist;
+        item.querySelector('.duration').textContent = formatTime(track.seconds);
+        favorite.dataset.favorite = id;
+        favorite.setAttribute('aria-pressed', String(favorites.has(id)));
+        favorite.setAttribute('aria-label', '收藏：' + track.title);
+        return item;
+      }
+
+      function groupRow(name, indexes, key) {
+        const item = document.createElement('li');
+        item.className = 'list-row group';
+        item.innerHTML = '<button type="button" class="track-button"><span class="cover ph-img" aria-hidden="true"></span><span class="body"><span class="title"></span><span class="sub"></span></span></button><i data-lucide="chevron-right" aria-hidden="true"></i>';
+        item.querySelector('button').dataset.group = name;
+        item.querySelector('.cover').dataset.art = tracks[indexes[0]].art;
+        item.querySelector('.title').textContent = name;
+        item.querySelector('.sub').textContent = indexes.length + ' 首' + (key === 'album' ? ' · ' + tracks[indexes[0]].artist : '');
+        return item;
+      }
+
+      function renderLibrary() {
+        const term = field.value.trim().toLocaleLowerCase();
+        const groupKey = activeTab === 'albums' ? 'album' : activeTab === 'artists' ? 'artist' : '';
+        let indexes = tracks.map((_, index) => index).filter(index => {
+          const track = tracks[index];
+          return (!term || [track.title, track.artist, track.album].some(value => value.toLocaleLowerCase().includes(term)))
+            && (activeTab !== 'favorites' || favorites.has(index))
+            && (!group || track[groupKey] === group);
+        });
+        if (sort === 'title') indexes.sort((a, b) => tracks[a].title.localeCompare(tracks[b].title, 'zh-CN'));
+        const grouped = groupKey && !group;
+        const groups = new Map();
+        if (grouped) indexes.forEach(index => {
+          const key = tracks[index][groupKey];
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(index);
+        });
+        query('#hani-feed-title').textContent = group || (term ? '搜索结果' : tabNames[activeTab]);
+        bind('count', grouped ? groups.size + ' 个' : indexes.length + ' 首');
+        query('[data-action="back"]').hidden = !group;
+        query('[data-action="sort"]').textContent = sort === 'title' ? '按名称' : '最近添加';
+        all('[data-tab]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.tab === activeTab)));
+        list.replaceChildren(...(grouped ? [...groups].map(([name, ids]) => groupRow(name, ids, groupKey)) : indexes.map(id => trackRow(tracks[id], id))));
+        if (!indexes.length) {
+          const empty = document.createElement('li');
+          empty.className = 'empty';
+          empty.textContent = term ? '没有找到匹配的音乐。' : '收藏的歌曲会出现在这里。';
+          list.append(empty);
+        }
+        globalThis.lucide?.createIcons();
+      }
+
+      function selectTrack(id) {
+        current = id;
+        elapsed = 0;
+        playing = true;
+        renderPlayer();
+        renderLibrary();
+      }
+
+      function advance(direction, automatic = false) {
+        if (automatic && mode === 2) {
+          elapsed = 0;
+          renderPosition();
+          return;
+        }
+        const target = current + direction;
+        if (mode === 3 && direction > 0) {
+          selectTrack((current + 1 + Math.floor(Math.random() * (tracks.length - 1))) % tracks.length);
+        } else if (target >= 0 && target < tracks.length) {
+          selectTrack(target);
+        } else if (mode === 1 || mode === 3) {
+          selectTrack((target + tracks.length) % tracks.length);
+        } else if (automatic) {
+          playing = false;
+          renderPlayer();
+        } else if (direction < 0) {
+          elapsed = 0;
+          renderPosition();
+        }
+      }
+
+      function setSearch(open) {
+        search.hidden = !open;
+        query('[data-action="search"]').setAttribute('aria-expanded', String(open));
+        if (open) {
+          field.focus();
+        } else {
+          field.value = '';
+          renderLibrary();
+          query('[data-action="search"]').focus();
+        }
+      }
+
+      function setMenu(name, open) {
+        query(name === 'sort' ? '#hani-sort' : '#hani-modes').hidden = !open;
+        query('[data-action="' + name + '"]').setAttribute('aria-expanded', String(open));
+      }
+
+      root.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        if (!button.closest('.mode-menu') && button.dataset.action !== 'mode') setMenu('mode', false);
+        if (!button.closest('.sort-menu') && button.dataset.action !== 'sort') setMenu('sort', false);
+        if ('track' in button.dataset) {
+          const id = Number(button.dataset.track);
+          selectTrack(id);
+          query('[data-track="' + id + '"]')?.focus();
+          return;
+        }
+        if ('favorite' in button.dataset) {
+          const id = Number(button.dataset.favorite);
+          if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
+          renderLibrary();
+          (query('[data-favorite="' + id + '"]') || query('[data-tab="favorites"]')).focus();
+          return;
+        }
+        if ('tab' in button.dataset || 'group' in button.dataset || button.dataset.action === 'back') {
+          activeTab = button.dataset.tab || activeTab;
+          group = button.dataset.group || '';
+          renderLibrary();
+          return;
+        }
+        if ('sort' in button.dataset) {
+          sort = button.dataset.sort;
+          setMenu('sort', false);
+          renderLibrary();
+          query('[data-action="sort"]').focus();
+          return;
+        }
+        if ('mode' in button.dataset) {
+          mode = Number(button.dataset.mode);
+          setMenu('mode', false);
+          renderPlayer();
+          query('[data-action="mode"]').focus();
+          return;
+        }
+        switch (button.dataset.action) {
+          case 'search': setSearch(search.hidden); break;
+          case 'close-search': setSearch(false); break;
+          case 'folders': folderDialog.showModal(); break;
+          case 'mode': setMenu('mode', query('#hani-modes').hidden); break;
+          case 'sort': setMenu('sort', query('#hani-sort').hidden); break;
+          case 'toggle':
+            if (elapsed >= tracks[current].seconds) elapsed = 0;
+            playing = !playing;
+            renderPlayer();
+            break;
+          case 'previous': advance(-1); break;
+          case 'next': advance(1); break;
+          case 'scan':
+            button.disabled = true;
+            query('.scan-status').textContent = '正在扫描示例文件夹…';
+            setTimeout(() => {
+              query('.scan-status').textContent = '扫描完成 · 已缓存 5 首歌曲';
+              button.disabled = false;
+            }, 650);
+            break;
+        }
+      });
+      root.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || folderDialog.open) return;
+        for (const [name, id] of [['mode', '#hani-modes'], ['sort', '#hani-sort']]) {
+          if (!query(id).hidden) {
+            setMenu(name, false);
+            query('[data-action="' + name + '"]').focus();
+            return;
+          }
+        }
+        if (!search.hidden) setSearch(false);
+      });
+      field.addEventListener('input', renderLibrary);
+      seek.addEventListener('input', () => { elapsed = Number(seek.value); renderPosition(); });
+      setInterval(() => {
+        if (!playing || !root.isConnected) return;
+        elapsed++;
+        if (elapsed >= tracks[current].seconds) advance(1, true);
+        else renderPosition();
+      }, 1000);
+      renderPlayer();
+      renderLibrary();
+    })();
+  </script>
+</div>
