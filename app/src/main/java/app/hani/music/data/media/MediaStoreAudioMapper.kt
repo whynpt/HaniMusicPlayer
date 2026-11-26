@@ -15,7 +15,7 @@ object MediaStoreAudioMapper {
         if (title.isBlank()) return null
 
         return Song(
-            mediaId = row.id,
+            id = "media:${row.id}",
             uri = "$AudioContentBaseUri/${row.id}",
             title = title,
             artist = cleanUnknown(row.artist),
@@ -33,7 +33,7 @@ object MediaStoreAudioMapper {
     private fun cleanUnknown(value: String?): String {
         val cleaned = value?.trim()
         return if (cleaned.isNullOrBlank() || cleaned == "<unknown>") {
-            "Unknown"
+            "未知"
         } else {
             cleaned
         }

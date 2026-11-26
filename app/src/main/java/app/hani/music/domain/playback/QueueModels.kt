@@ -1,13 +1,13 @@
 package app.hani.music.domain.playback
 
 data class QueueSong(
-    val mediaId: Long,
+    val id: String,
     val uri: String,
     val title: String
 )
 
 data class QueueItem(
-    val mediaId: Long,
+    val id: String,
     val uri: String,
     val title: String
 )

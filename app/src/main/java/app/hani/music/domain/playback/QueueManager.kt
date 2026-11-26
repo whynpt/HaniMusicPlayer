@@ -4,12 +4,12 @@ object QueueManager {
     fun createQueue(
         source: QueueSource,
         songs: List<QueueSong>,
-        startMediaId: Long,
+        startSongId: String,
         playMode: PlayMode = PlayMode.Sequential
     ): PlayQueue {
         require(songs.isNotEmpty()) { "Queue must contain at least one song." }
 
-        val currentIndex = songs.indexOfFirst { it.mediaId == startMediaId }
+        val currentIndex = songs.indexOfFirst { it.id == startSongId }
             .takeIf { it >= 0 }
             ?: error("Start song must exist in queue.")
 
@@ -18,7 +18,7 @@ object QueueManager {
             source = source,
             items = songs.map { song ->
                 QueueItem(
-                    mediaId = song.mediaId,
+                    id = song.id,
                     uri = song.uri,
                     title = song.title
                 )

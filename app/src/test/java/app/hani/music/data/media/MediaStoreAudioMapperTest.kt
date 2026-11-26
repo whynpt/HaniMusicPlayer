@@ -24,7 +24,7 @@ class MediaStoreAudioMapperTest {
         val song = MediaStoreAudioMapper.map(row)
 
         requireNotNull(song)
-        assertEquals(42L, song.mediaId)
+        assertEquals("media:42", song.id)
         assertEquals("content://media/external/audio/media/42", song.uri)
         assertEquals("Golden Thread", song.title)
         assertEquals("Aster Lane", song.artist)
