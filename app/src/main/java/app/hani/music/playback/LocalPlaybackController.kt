@@ -1,6 +1,7 @@
 package app.hani.music.playback
 
 import android.content.Context
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -13,7 +14,10 @@ data class PlaybackUiState(
     val isPlaying: Boolean = false,
     val isBuffering: Boolean = false,
     val errorMessage: String? = null,
-    val playMode: PlayMode = PlayMode.Sequential
+    val playMode: PlayMode = PlayMode.Sequential,
+    val positionMs: Long = 0L,
+    val durationMs: Long = 0L,
+    val queue: List<Song> = emptyList()
 )
 
 /**
@@ -58,9 +62,10 @@ class LocalPlaybackController(
     }
 
     fun play(songs: List<Song>, startSong: Song) {
-        queue = songs.distinctBy(Song::id)
-        val startIndex = queue.indexOfFirst { it.id == startSong.id }
+        val nextQueue = songs.distinctBy(Song::id)
+        val startIndex = nextQueue.indexOfFirst { it.id == startSong.id }
         if (startIndex < 0) return
+        queue = nextQueue
 
         playbackError = null
         player.setMediaItems(queue.map(::toMediaItem), startIndex, 0L)
@@ -71,7 +76,37 @@ class LocalPlaybackController(
 
     fun togglePlayback() {
         if (player.mediaItemCount == 0) return
-        if (player.isPlaying) player.pause() else player.play()
+        if (player.isPlaying) {
+            player.pause()
+        } else {
+            if (player.playbackState == Player.STATE_ENDED) player.seekTo(0L)
+            if (player.playerError != null) {
+                playbackError = null
+                player.prepare()
+            }
+            player.play()
+        }
+        publishState()
+    }
+
+    fun refreshProgress() {
+        if (queue.isNotEmpty()) publishState()
+    }
+
+    fun seekTo(positionMs: Long) {
+        if (player.isCurrentMediaItemSeekable) {
+            player.seekTo(positionMs.coerceIn(0L, player.duration.coerceAtLeast(0L)))
+            publishState()
+        }
+    }
+
+    fun playQueueItem(songId: String) {
+        val index = queue.indexOfFirst { it.id == songId }
+        if (index < 0) return
+        playbackError = null
+        player.seekTo(index, 0L)
+        if (player.playerError != null) player.prepare()
+        player.play()
         publishState()
     }
 
@@ -138,7 +173,11 @@ class LocalPlaybackController(
                 isPlaying = player.isPlaying,
                 isBuffering = player.playbackState == Player.STATE_BUFFERING,
                 errorMessage = playbackError,
-                playMode = currentPlayMode()
+                playMode = currentPlayMode(),
+                positionMs = player.currentPosition.coerceAtLeast(0L),
+                durationMs = player.duration.takeUnless { it == C.TIME_UNSET }?.coerceAtLeast(0L)
+                    ?: currentSong?.durationMs?.coerceAtLeast(0L) ?: 0L,
+                queue = queue
             )
         )
     }

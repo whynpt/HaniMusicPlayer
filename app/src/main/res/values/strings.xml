@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">本地音乐</string>
+    <string name="song_folder_label">文件目录</string>
+    <string name="song_folder_loading">正在读取目录…</string>
+    <string name="song_folder_unavailable">无法读取目录路径</string>
+    <string name="song_folder_open">打开目录</string>
+    <string name="song_folder_open_failed">系统文件管理器无法打开此目录。</string>
 </resources>
